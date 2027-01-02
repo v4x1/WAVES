@@ -94,7 +94,7 @@ impl Waves {
 
 impl App for Waves {
     fn setup(&mut self, ctx: &mut Context) {
-        ctx.set_theme(Theme::dark());
+        ctx.theme.dark = true;
     }
 
     fn update(&mut self, ctx: &mut Context, _: &FrameInfo) {
