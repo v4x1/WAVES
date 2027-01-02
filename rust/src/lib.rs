@@ -156,5 +156,18 @@ impl App for Waves {
 fn android_main(app: rust_glass::winit::platform::android::activity::AndroidApp) {
     let _ = rust_glass::app::ANDROID_APP.set(app);
     let options = Options { title: "Waves".into(), ..Default::default() };
-    let _ = rust_glass::run(options, Waves::default());
+    std::panic::set_hook(Box::new(|p| log(&p.to_string())));
+    if let Err(e) = rust_glass::run(options, Waves::default()) {
+        log(&e);
+    }
+}
+
+#[link(name = "log")]
+unsafe extern "C" {
+    fn __android_log_write(priority: i32, tag: *const u8, text: *const u8) -> i32;
+}
+
+fn log(text: &str) {
+    let text = format!("{}\0", text.replace('\0', " "));
+    unsafe { __android_log_write(6, b"waves\0".as_ptr(), text.as_ptr()) };
 }
