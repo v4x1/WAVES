@@ -93,6 +93,10 @@ impl Waves {
 }
 
 impl App for Waves {
+    fn setup(&mut self, ctx: &mut Context) {
+        ctx.set_theme(Theme::dark());
+    }
+
     fn update(&mut self, ctx: &mut Context, _: &FrameInfo) {
         self.tick(ctx);
         let screen = ctx.screen;
@@ -123,7 +127,7 @@ impl App for Waves {
                         chosen = Some(i);
                     }
                 }
-                ui.space(160.0);
+                ui.space(220.0);
             });
         });
         if let Some(i) = chosen {
@@ -131,7 +135,7 @@ impl App for Waves {
         }
 
         if let Some(i) = self.now {
-            Panel::new("mini", rect(12.0, h - 168.0, w - 24.0, 72.0)).show(ctx, |ui| {
+            Panel::new("mini", rect(12.0, h - 208.0, w - 24.0, 72.0)).show(ctx, |ui| {
                 let name = if self.error.is_empty() { title(&self.songs[i]) } else { self.error.clone() };
                 ui.label(&name);
                 ui.horizontal(|ui| {
@@ -148,7 +152,7 @@ impl App for Waves {
             });
         }
         let tabs = [(Icon::Home, "Home"), (Icon::Library, "Library"), (Icon::Search, "Search")];
-        TabBar::new(&mut self.tab, &tabs).show_at(ctx, Id::new("tabs"), vec2(w / 2.0, h - 56.0));
+        TabBar::new(&mut self.tab, &tabs).show_at(ctx, Id::new("tabs"), vec2(w / 2.0, h - 96.0));
     }
 }
 
