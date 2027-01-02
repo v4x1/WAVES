@@ -135,7 +135,7 @@ impl App for Waves {
         }
 
         if let Some(i) = self.now {
-            Panel::new("mini", rect(12.0, h - 208.0, w - 24.0, 72.0)).show(ctx, |ui| {
+            Panel::new("mini", rect(12.0, h - 240.0, w - 24.0, 108.0)).show(ctx, |ui| {
                 let name = if self.error.is_empty() { title(&self.songs[i]) } else { self.error.clone() };
                 ui.label(&name);
                 ui.horizontal(|ui| {
