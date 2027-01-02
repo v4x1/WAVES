@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,9 +14,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 8.9
+      - name: Build Rust
+        run: |
+          rustup target add aarch64-linux-android
+          B=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          export CC_aarch64_linux_android=$B/aarch64-linux-android26-clang AR_aarch64_linux_android=$B/llvm-ar
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$B/aarch64-linux-android26-clang
+          cargo build -p waves --release --target aarch64-linux-android 2>&1 | tee build.log; test ${PIPESTATUS[0]} = 0
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cp target/aarch64-linux-android/release/libwaves.so android/app/src/main/jniLibs/arm64-v8a/
       - run: gradle :app:assembleDebug
         working-directory: android
       - uses: actions/upload-artifact@v7
         with:
           name: waves-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Save error log
+        if: failure() && github.ref != 'refs/heads/main'
+        run: |
+          grep -E -A9 '^error' build.log | head -60 > error.txt || true
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git checkout -q --orphan ci-log && git rm -rqf --cached . && git add -f error.txt
+          git commit -qm log && git push -qf origin ci-log

@@ -1,7 +1,0 @@
-[package]
-name="waves-core"
-version="0.1.0"
-edition="2021"
-
-[dependencies]
-symphonia={version="=0.5.4",default-features=false}

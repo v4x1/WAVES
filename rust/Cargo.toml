@@ -1,0 +1,11 @@
+[package]
+name = "waves"
+version = "0.2.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rust-glass = { path = "../vendor/rust-glass" }
+mystify-audio = { path = "../vendor/mystify-audio" }

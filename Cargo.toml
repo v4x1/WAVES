@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = ["rust", "vendor/rust-glass", "vendor/mystify-audio"]
+
+[workspace.package]
+version = "0.10.8"
+edition = "2021"
+license = "MIT"
+
+# 0.5.5 without the clamp at the end of its decoder, see `vendor/symphonia-codec-vorbis/src/dsp.rs`.
+# Symphonia 0.6 has none either, so this goes with the move there.
+[patch.crates-io]
+symphonia-codec-vorbis = { path = "vendor/symphonia-codec-vorbis" }
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "socks", "rustls-tls-native-roots", "rustls-tls-webpki-roots", "http2", "charset", "system-proxy"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+# Keep hot DSP, audio codec, crypto, image, and GPU crates at full speed.
+[profile.release.package.mystify-audio]
+opt-level = 3
+[profile.release.package.rust-glass]
+opt-level = 3
+[profile.release.package.ring]
+opt-level = 3
+[profile.release.package.flate2]
+opt-level = 3
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.lewton]
+opt-level = 3
+[profile.release.package.claxon]
+opt-level = 3
+[profile.release.package.rusty_mp3]
+opt-level = 3
